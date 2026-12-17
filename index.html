@@ -127,7 +127,7 @@ header h1{font-size:24.2px}
 .ponly{display:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:99;max-width:92vw;text-align:center}
 #toast.hide{display:none}
-@page{size:A4 landscape;margin:12mm}
+@page{size:A4 landscape;margin:1cm}
 @media print{
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  header,nav,.ptop,#pfilter,#rinfo,#toast,.row,.btn{display:none!important}
@@ -158,7 +158,40 @@ html #gtbl tr.arr{background:#e3f1ec!important;border-color:#6fb39a}
 html #walk{background:#faf6ef}
 html input,html select,html textarea{border-color:#c9b9a0}
 html #login{border-top-color:#7a1f2e}
-html </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+html 
+/* ===== 방문 사전 등록: 개인정보 안내 간략 표시 ===== */
+.priv{background:#fbf8f2;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 8px}
+#p1 .priv small{display:block;font-size:12px;line-height:1.25;margin:0}
+#p1 .priv label{display:flex;gap:6px;align-items:center;font-size:12px;line-height:1.25;margin:4px 0 0;color:#374151;font-weight:700}
+#p1 input[type=checkbox]{min-height:0;width:auto;margin:0}
+/* ===== 노트북(1366px 안팎) 화면 최적화 ===== */
+main{max-width:1280px}
+@media(min-width:721px){
+ body{font-size:16.5px}
+ #p2{font-size:16px}
+ #p2 label{font-size:14px}
+ #p2 h3{font-size:18px}
+ #p2 .card{padding:12px 16px;margin-bottom:10px}
+ #p2 #gq{min-height:44px;font-size:17px!important}
+ #p2 .btn{font-size:15px;min-height:38px;padding:6px 14px}
+ #p2 .tag{font-size:13px}
+ #p2 small{font-size:12.5px}
+ #p2 .stats{margin-bottom:10px}
+ #p2 .stat{font-size:14px;padding:6px 10px;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+ #p2 .stat b{font-size:24px;display:inline}
+}
+@media(min-width:1000px){
+ #p2 #gtbl tr{grid-template-columns:62px minmax(150px,1.1fr) minmax(170px,1.5fr) repeat(3,62px) 76px auto;grid-template-areas:"t n h a i o s b" "t c h a i o s b";column-gap:10px;row-gap:0;padding:7px 14px;margin-bottom:6px;align-items:center}
+ #p2 #gtbl td{font-size:14.5px;line-height:1.3}
+ #p2 #gtbl td:nth-child(1){font-size:20px}
+ #p2 #gtbl td:nth-child(2) b{font-size:17px}
+ #p2 #gtbl td:nth-child(3){font-size:13px;color:var(--sub)}
+ #p2 #gtbl td:nth-child(n+5):nth-child(-n+7){font-size:15px;color:var(--ink);text-align:center}
+ #p2 #gtbl td:nth-child(n+5):nth-child(-n+7)::before{content:attr(data-label);display:block;font-size:11px;color:var(--sub)}
+ #p2 #gtbl td:nth-child(9){max-width:230px;flex-wrap:nowrap;gap:5px}
+ #p2 #gtbl td:nth-child(9) .btn{padding:6px 10px;font-size:14px;min-height:36px}
+}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
 <div id="login" class="card hide"><h2 style="margin-top:0">혜원여중고 학교출입대장</h2>
@@ -172,13 +205,13 @@ html </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?fami
 <main>
 <section id="p1">
  <div class="card"><h3 id="ftitle" style="margin-top:0">방문 사전 등록</h3>
- <form id="f" onsubmit="save(event)"><p><small>수집 항목: 성명, 연락처, 소속, 차량번호 · 목적: 학교 출입 관리 · 보유 기간: 방문일로부터 12개월 (이후 자동 삭제) · 동의를 거부할 수 있으며, 이 경우 출입이 제한될 수 있습니다.</small></p><label><input type="checkbox" required style="width:auto"> 방문자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다</label><input type="hidden" id="id">
+ <form id="f" onsubmit="save(event)"><div class="priv"><small>수집 항목: 성명, 연락처, 소속, 차량번호 · 목적: 학교 출입 관리 · 보유 기간: 방문일로부터 12개월 (이후 자동 삭제) · 동의를 거부할 수 있으며, 이 경우 출입이 제한될 수 있습니다.</small><label><input type="checkbox" required> 방문자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다</label></div><input type="hidden" id="id">
  <div class="lg"><span><i class="r"></i>필수 입력</span><span><i class="o"></i>선택 입력</span></div><div class="grid">
  <div><label>소속 <span class="rq">*</span></label><select id="dept" required><option value="">선택</option><option>중 교무실</option><option>고 교무실</option><option>행정실</option></select></div>
- <div><label>구분 <span class="rq">*</span></label><select id="kind" required><option>학부모</option><option>외부업체</option><option>공사/시설</option><option>택배/배송</option><option>기타 방문자</option></select></div>
+ <div><label>구분 <span class="rq">*</span></label><select id="kind" required><option>학부모</option><option>교육청(타학교)</option><option>외부업체</option><option>공사/시설</option><option>배송</option><option>기타 방문자</option></select></div>
  <div><label>방문자 성명 <span class="rq">*</span></label><input id="name" required></div>
  <div><label>방문일 <span class="rq">*</span></label><input id="date" type="date" required></div>
- <div><label>예정 시간 <span class="rq">*</span></label><input id="time" type="time" required></div>
+ <div><label>예정 시간 <span class="rq">*</span></label><select id="time" required><option value="">선택</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option></select></div>
  <div><label>방문 대상(교사/부서) <span class="rq">*</span></label><input id="host" required></div>
  <div><label>방문 목적 <span class="rq">*</span></label><input id="purpose" required></div>
  <div><label>방문 인원 <span class="rq">*</span></label><input id="cnt" type="number" min="1" value="1" required></div>
@@ -198,7 +231,7 @@ html </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?fami
  <div id="walk" class="card hide" style="border:2px solid #c2410c"><h3 style="margin-top:0">사전 등록 없는 방문자 (현장 기록)</h3>
  <form onsubmit="walkIn(event)"><p><small>수집 항목: 성명, 연락처, 소속, 차량번호 · 목적: 학교 출입 관리 · 보유 기간: 방문일로부터 12개월 (이후 자동 삭제) · 동의를 거부할 수 있으며, 이 경우 출입이 제한될 수 있습니다.</small></p><label><input type="checkbox" required style="width:auto"> 방문자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다</label><div class="grid">
  <div><label>소속 *</label><select id="wdept" required><option value="">선택</option><option>중 교무실</option><option>고 교무실</option><option>행정실</option></select></div>
- <div><label>구분 *</label><select id="wkind" required><option>학부모</option><option>외부업체</option><option>공사/시설</option><option>택배/배송</option><option>기타 방문자</option></select></div>
+ <div><label>구분 *</label><select id="wkind" required><option>학부모</option><option>교육청(타학교)</option><option>외부업체</option><option>공사/시설</option><option>배송</option><option>기타 방문자</option></select></div>
  <div><label>성명 *</label><input id="wname" required></div>
  <div><label>연락처 *</label><input id="wphone" required></div>
  <div><label>방문 대상 *</label><input id="whost" required></div>
@@ -209,9 +242,9 @@ html </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?fami
  <div><label>인원</label><input id="wcnt" type="number" min="1" value="1"></div>
  </div><div class="row" style="margin-top:12px"><div style="flex:1"><label>비고</label><input id="wmemo"></div>
  <button class="btn g">기록 후 즉시 입장</button><button type="button" class="btn s" onclick="$('walk').classList.add('hide')">닫기</button></div></form></div>
- <div class="card" style="overflow:auto"><table class="big" id="gtbl"></table></div>
  <div class="stats" id="stats"></div>
-</section>
+<div class="card" style="overflow:auto"><table class="big" id="gtbl"></table></div>
+ </section>
 
 <section id="p3" class="hide"><h2 class="ptop">출입대장 조회</h2><div id="ptitle" class="ponly"></div><div class="card" id="pfilter"><div class="row"><div><label>시작일</label><input type="date" id="from"></div><div><label>종료일</label><input type="date" id="to"></div><button class="btn g" onclick="searchRange()">기간 조회</button><button class="btn s" onclick="resetRange()">최근 30일</button><button class="btn" onclick="csv()">CSV 내보내기</button><button class="btn s" onclick="printDoc()">인쇄</button><button class="btn o" onclick="pdfSave()">PDF 저장</button></div><p id="rinfo" style="margin:10px 0 0;font-size:14.3px;color:#555"></p></div>
 <div class="card" style="overflow:auto"><table id="atbl"></table></div></section>
@@ -266,7 +299,8 @@ window.save=async e=>{e.preventDefault();const id=$('id').value;
  const o={dept:$('dept').value,kind:$('kind').value,name:$('name').value.trim(),org:$('org').value,phone:$('phone').value,car:$('car').value.trim(),cnt:$('cnt').value,date:$('date').value,time:$('time').value,host:$('host').value,purpose:$('purpose').value,by:$('by').value.trim(),memo:$('memo').value};
  try{if(id)await updateDoc(doc(db,'visits',id),o);else await addDoc(col,{...o,status:'예정',walkin:false,inAt:null,outAt:null,gateMemo:'',createdBy:user.email,createdAt:new Date().toISOString()});resetF()}catch(x){fail(x)}};
 window.resetF=()=>{$('f').reset();$('id').value='';$('date').value=today();$('ftitle').textContent='방문 사전 등록'};
-window.edit=id=>{const x=DATA.find(v=>v.id==id);for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';scrollTo(0,0)};
+const ensureOpt=(i,v)=>{if(v&&![...$(i).options].some(o=>o.value==v||o.text==v))$(i).add(new Option(v,v))};
+window.edit=id=>{const x=DATA.find(v=>v.id==id);['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';scrollTo(0,0)};
 window.del=async id=>{const x=DATA.find(v=>v.id==id);if(x&&confirm(`${x.name} 방문 등록을 취소할까요?`))try{await updateDoc(doc(db,'visits',id),{status:'취소',prevStatus:x.status,handledBy:user.email})}catch(e){fail(e)}};
 window.restore=async id=>{const x=DATA.find(v=>v.id==id);if(x)try{await updateDoc(doc(db,'visits',id),{status:x.prevStatus||'예정',handledBy:user.email})}catch(e){fail(e)}};
 
