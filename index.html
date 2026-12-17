@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>학교 출입대장</title>
+<title>혜원여중고 학교출입대장</title>
 <style>
 :root{--bg:#f0f6fd;--card:#ffffff;--line:#cfdff2;--ink:#1b2a41;--sub:#5b7391;--pri:#1f5fae;--pri2:#3b8ad9;--ok:#1f8a70;--bad:#c0394d;--mute:#6b7f99;--amb:#0e9ac7;--head:#e3eefb}
 *{box-sizing:border-box}body{font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
@@ -96,34 +96,97 @@ main{max-width:1150px}
 @media(min-width:721px){#p2 #gtbl tr{grid-template-columns:90px minmax(0,1fr) minmax(0,1.2fr) 130px 115px auto}}
 @media(min-width:721px) and (max-width:1100px){#p2 #gtbl tr{grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t n s" "t c h" "a i o" "b b b";row-gap:6px}#p2 #gtbl td:nth-child(9){max-width:none}}
 @media(max-width:720px){#p2 #gtbl td::before{font-size:15px}nav button{font-size:15px}}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+
+/* ===== 제목 (2단계 확대) ===== */
+header h1{font-size:24.2px}
+@media(max-width:720px){header h1{font-size:20.9px}}
+/* ===== 방문 등록: 글자 1단계 축소 + 간결 레이아웃 ===== */
+:root{--req-bg:#eaf4ee;--req-bd:#2f8a69;--opt-bg:#f3f4f6;--opt-bd:#d3d8de}
+#p1 .card{padding:14px;margin-bottom:12px}
+#p1 .card h3{font-size:17.6px;margin-bottom:8px}
+#p1 .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}
+#p1 label{font-size:13.2px;margin-bottom:3px}
+#p1 input,#p1 select,#p1 textarea{font-size:15.4px;padding:6px 10px;min-height:36px;border-radius:8px}
+#p1 textarea{min-height:0}
+#p1 .btn{font-size:15.4px;min-height:38px;padding:7px 16px}
+#p1 small{font-size:12.5px;line-height:1.4}
+#p1 form>p{margin:0 0 6px}
+#p1 form>label{font-size:13.2px;margin-bottom:8px}
+#p1 .row{gap:8px}
+#p1 table{font-size:14.3px}#p1 th{font-size:13.2px}#p1 th,#p1 td{padding:7px 7px}
+@media(max-width:720px){#p1 input,#p1 select,#p1 textarea{font-size:16px}#p1 td{font-size:15.4px}#p1 .btn{min-height:40px}}
+/* 필수/선택 구분 */
+#p1 #f input:required:not([type=checkbox]),#p1 #f select:required{background:var(--req-bg);border-color:var(--req-bd)}
+#p1 #f input:not([required]):not([type=checkbox]):not([type=hidden]),#p1 #f textarea:not([required]){background:var(--opt-bg);border-color:var(--opt-bd)}
+#p1 .rq{color:#c0394d;font-weight:700}#p1 .op{color:#8a94a3;font-weight:400;font-size:12px}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin:2px 0 8px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.lg i.r{background:var(--req-bg);border:1.5px solid var(--req-bd)}.lg i.o{background:var(--opt-bg);border:1.5px solid var(--opt-bd)}
+/* ===== 전체 기록 ===== */
+.ptop{margin:0 0 12px;font-size:22px;color:var(--pri);padding-left:10px;border-left:5px solid var(--pri2)}
+.ponly{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:99;max-width:92vw;text-align:center}
+#toast.hide{display:none}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header,nav,.ptop,#pfilter,#rinfo,#toast,.row,.btn{display:none!important}
+ .ponly{display:block!important;text-align:center;margin:0 0 10px}
+ .ponly h1{font-size:22px;margin:0 0 4px;color:#000}.ponly p{margin:0;font-size:12px;color:#333}
+ main{max-width:none;margin:0;padding:0}.card{border:0;padding:0;margin:0;box-shadow:none}
+ #atbl{font-size:11px;border-radius:0}#atbl th,#atbl td{padding:4px 5px}#atbl small{font-size:10px}
+ #atbl thead{display:table-header-group}#atbl tr{break-inside:avoid}
+}
+/* ===== 디자인 시안 (폰트 동일) ===== */
+:root{--pri:#7a1f2e;--pri2:#a8445a;--ok:#2f6f4f;--line:#e4d8c6;--head:#f1e8d8;--req-bg:#fbeeee;--req-bd:#a8445a}
+html body{background:#faf6ef}
+html header{background:#7a1f2e;color:#ffffff;border-bottom:0}
+html header h1,html #who{color:#ffffff}
+html nav button{color:#ffffff}
+html nav button:hover{background:#ffffff26}
+html nav button.on{background:#ffffff;color:#7a1f2e}
+html .card{border-radius:12px;border-color:#e4d8c6;box-shadow:none}
+html .card h3,html .ptop{border-left-color:#a8445a}
+html th{color:#5c1623;background:#f1e8d8}
+html tr:nth-child(even) td{background:#fcf9f3}
+html tr:hover td{background:#f5ecdb}
+html .stat,html .stat:nth-child(n){background:#f1e4d0;border-color:#f1e4d0}
+html .stat b,html .stat:nth-child(n) b{color:#5c1623}
+html .도착{background:#e3f1ec;color:#14543f;border-color:#6fb39a}
+html tr.arr td,html tr.arr{background:#e3f1ec!important}
+html #gtbl tr.arr{background:#e3f1ec!important;border-color:#6fb39a}
+html #walk{background:#faf6ef}
+html input,html select,html textarea{border-color:#c9b9a0}
+html #login{border-top-color:#7a1f2e}
+html </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
-<div id="login" class="card hide"><h2 style="margin-top:0">🏫 학교 출입대장</h2>
+<div id="login" class="card hide"><h2 style="margin-top:0">혜원여중고 학교출입대장</h2>
 <label>계정 구분</label><select id="em" style="margin-bottom:10px"><option value="gate@school-log.app">등록자</option><option value="guard@school-log.app">정문근무자</option></select><label>비밀번호</label><input id="pw" type="password" autofocus onkeydown="if(event.key==='Enter')doLogin()">
 <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:15.4px;color:#333"><input id="keep" type="checkbox" checked style="width:auto"> 로그인 유지 (공용 PC에서는 해제)</label>
 <button class="btn" style="width:100%" onclick="doLogin()">로그인</button><p class="err" id="lerr"></p></div>
 
+<div id="toast" class="hide"></div>
 <div id="app" class="hide">
-<header><h1>🏫 학교 출입대장</h1><div><nav style="display:inline"><button id="t1" onclick="tab(1)">방문 등록</button><button id="t2" onclick="tab(2)">교문 확인</button><button id="t3" onclick="tab(3)">전체 기록</button></nav><span id="who"></span> <button class="btn s" style="padding:6px 10px;font-size:14.3px" onclick="doLogout()">로그아웃</button></div></header>
+<header><h1>혜원여중고 학교출입대장</h1><div><nav style="display:inline"><button id="t1" onclick="tab(1)">방문 등록</button><button id="t2" onclick="tab(2)">교문 확인</button><button id="t3" onclick="tab(3)">전체 기록</button></nav><span id="who"></span> <button class="btn s" style="padding:6px 10px;font-size:14.3px" onclick="doLogout()">로그아웃</button></div></header>
 <main>
 <section id="p1">
  <div class="card"><h3 id="ftitle" style="margin-top:0">방문 사전 등록</h3>
  <form id="f" onsubmit="save(event)"><p><small>수집 항목: 성명, 연락처, 소속, 차량번호 · 목적: 학교 출입 관리 · 보유 기간: 방문일로부터 12개월 (이후 자동 삭제) · 동의를 거부할 수 있으며, 이 경우 출입이 제한될 수 있습니다.</small></p><label><input type="checkbox" required style="width:auto"> 방문자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다</label><input type="hidden" id="id">
- <div class="grid">
- <div><label>소속 *</label><select id="dept" required><option value="">선택</option><option>중 교무실</option><option>고 교무실</option><option>행정실</option></select></div>
- <div><label>구분 *</label><select id="kind" required><option>학부모</option><option>외부업체</option><option>공사/시설</option><option>택배/배송</option><option>기타 방문자</option></select></div>
- <div><label>방문자 성명 *</label><input id="name" required></div>
- <div><label>방문일 *</label><input id="date" type="date" required></div>
- <div><label>예정 시간 *</label><input id="time" type="time" required></div>
- <div><label>방문 대상(교사/부서) *</label><input id="host" required></div>
- <div><label>방문 목적 *</label><input id="purpose" required></div>
- <div><label>방문 인원 *</label><input id="cnt" type="number" min="1" value="1" required></div>
- <div><label>등록자 (성명) *</label><input id="by" required></div>
- <div><label>방문자 소속(업체명)</label><input id="org"></div>
- <div><label>연락처</label><input id="phone" placeholder="010-0000-0000"></div>
- <div><label>차량번호</label><input id="car"></div>
- </div><div style="margin-top:12px"><label>비고</label><textarea id="memo" rows="2"></textarea></div>
+ <div class="lg"><span><i class="r"></i>필수 입력</span><span><i class="o"></i>선택 입력</span></div><div class="grid">
+ <div><label>소속 <span class="rq">*</span></label><select id="dept" required><option value="">선택</option><option>중 교무실</option><option>고 교무실</option><option>행정실</option></select></div>
+ <div><label>구분 <span class="rq">*</span></label><select id="kind" required><option>학부모</option><option>외부업체</option><option>공사/시설</option><option>택배/배송</option><option>기타 방문자</option></select></div>
+ <div><label>방문자 성명 <span class="rq">*</span></label><input id="name" required></div>
+ <div><label>방문일 <span class="rq">*</span></label><input id="date" type="date" required></div>
+ <div><label>예정 시간 <span class="rq">*</span></label><input id="time" type="time" required></div>
+ <div><label>방문 대상(교사/부서) <span class="rq">*</span></label><input id="host" required></div>
+ <div><label>방문 목적 <span class="rq">*</span></label><input id="purpose" required></div>
+ <div><label>방문 인원 <span class="rq">*</span></label><input id="cnt" type="number" min="1" value="1" required></div>
+ <div><label>등록자 (성명) <span class="rq">*</span></label><input id="by" required></div>
+ <div><label>방문자 소속(업체명) <span class="op">(선택)</span></label><input id="org"></div>
+ <div><label>연락처 <span class="op">(선택)</span></label><input id="phone" placeholder="010-0000-0000"></div>
+ <div><label>차량번호 <span class="op">(선택)</span></label><input id="car"></div>
+ </div><div style="margin-top:12px"><label>비고 <span class="op">(선택)</span></label><textarea id="memo" rows="2"></textarea></div>
  <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" onclick="resetF()">초기화</button></div></form></div>
  <div class="card"><h3 style="margin-top:0">등록 목록</h3><div class="row"><div><label>날짜</label><input type="date" id="sd" onchange="renderStaff()"></div><div><label>검색</label><input id="sq" oninput="renderStaff()" placeholder="이름/차량/연락처"></div></div><div style="overflow:auto"><table id="stbl"></table></div></div>
 </section>
@@ -150,7 +213,7 @@ main{max-width:1150px}
  <div class="stats" id="stats"></div>
 </section>
 
-<section id="p3" class="hide"><div class="card"><div class="row"><div><label>시작일</label><input type="date" id="from"></div><div><label>종료일</label><input type="date" id="to"></div><button class="btn g" onclick="searchRange()">기간 조회</button><button class="btn s" onclick="resetRange()">최근 30일</button><button class="btn" onclick="csv()">CSV 내보내기</button><button class="btn s" onclick="window.print()">인쇄</button></div><p id="rinfo" style="margin:10px 0 0;font-size:14.3px;color:#555"></p></div>
+<section id="p3" class="hide"><h2 class="ptop">출입대장 조회</h2><div id="ptitle" class="ponly"></div><div class="card" id="pfilter"><div class="row"><div><label>시작일</label><input type="date" id="from"></div><div><label>종료일</label><input type="date" id="to"></div><button class="btn g" onclick="searchRange()">기간 조회</button><button class="btn s" onclick="resetRange()">최근 30일</button><button class="btn" onclick="csv()">CSV 내보내기</button><button class="btn s" onclick="printDoc()">인쇄</button><button class="btn o" onclick="pdfSave()">PDF 저장</button></div><p id="rinfo" style="margin:10px 0 0;font-size:14.3px;color:#555"></p></div>
 <div class="card" style="overflow:auto"><table id="atbl"></table></div></section>
 </main></div>
 
@@ -248,7 +311,7 @@ window.searchRange=async()=>{const f=$('from').value,t=$('to').value;
 window.resetRange=()=>{ARCH=null;$('from').value='';$('to').value='';$('rinfo').textContent='기본 보기: 최근 30일 기록';renderAll()};
 const range=()=>{const f=$('from').value,t=$('to').value;return (ARCH||DATA).filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))};
 function renderAll(){if(!user)return;renderGate();renderStaff();
- $('atbl').innerHTML='<tr><th>일자</th><th>방문자</th><th>구분</th><th>차량</th><th>대상</th><th>목적</th><th>도착</th><th>입장</th><th>퇴장</th><th>상태</th></tr>'+range().map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}<br><small>${esc(x.phone)}</small></td><td>${x.kind}</td><td>${esc(x.car)}</td><td>${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}</td><td>${esc(x.purpose)}</td><td>${hm(x.arrivedAt)}</td><td>${hm(x.inAt)}</td><td>${hm(x.outAt)}</td><td>${tag(x)}</td></tr>`).join('')}
+ $('atbl').innerHTML='<thead><tr><th>일자</th><th>방문자</th><th>구분</th><th>차량</th><th>대상</th><th>목적</th><th>도착</th><th>입장</th><th>퇴장</th><th>상태</th></tr></thead><tbody>'+range().map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}<br><small>${esc(x.phone)}</small></td><td>${x.kind}</td><td>${esc(x.car)}</td><td>${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}</td><td>${esc(x.purpose)}</td><td>${hm(x.arrivedAt)}</td><td>${hm(x.inAt)}</td><td>${hm(x.outAt)}</td><td>${tag(x)}</td></tr>`).join('')+'</tbody>'}
 window.renderAll=renderAll;window.renderGate=renderGate;window.renderStaff=renderStaff;
 window.csv=()=>{const h=['일자','시간','담당부서','구분','성명','방문자 소속','연락처','차량','인원','방문대상','목적','도착','입장','퇴장','상태','현장여부','비고','거부사유','등록자','최종처리자'];
  const rows=range().map(x=>[x.date,x.time,x.dept,x.kind,x.name,x.org,x.phone,x.car,x.cnt,x.host,x.purpose,hm(x.arrivedAt),hm(x.inAt),hm(x.outAt),x.status,x.walkin?'현장':'사전',x.memo,x.gateMemo,x.by||x.createdBy,x.handledBy].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
@@ -257,5 +320,15 @@ function labelize(t){const rs=[...t.rows];if(!rs.length)return;const hd=[...rs[0
  rs.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(hd[i]!==undefined)c.dataset.label=hd[i]}))}
 ['stbl','gtbl','atbl'].forEach(i=>new MutationObserver(()=>labelize($(i))).observe($(i),{childList:true}));
 let day=today();setInterval(()=>{const n=today();if(n==day)return;['sd','date'].forEach(i=>{if($(i).value==day)$(i).value=n});day=n;if(user){if(user.email===GUARD_EMAIL)subscribe();else purge()}renderAll()},60000);
+
+/* 인쇄 / PDF 저장 */
+const TITLE0=document.title;
+function periodText(){const f=$('from').value,t=$('to').value;return (!f&&!t)?`최근 ${RECENT_DAYS}일 (${CUT} ~ ${today()})`:`${f||'처음'} ~ ${t||'현재'}`}
+window.addEventListener('beforeprint',()=>{if($('p3').classList.contains('hide'))return;
+ $('ptitle').innerHTML=`<h1>혜원여중고 학교출입대장</h1><p>조회기간: ${esc(periodText())} · 총 ${range().length}건 · 출력일: ${new Date().toLocaleDateString('ko-KR')}</p>`;
+ document.title='혜원여중고 학교출입대장_'+today()});
+window.addEventListener('afterprint',()=>{document.title=TITLE0});
+window.printDoc=()=>window.print();
+window.pdfSave=()=>{const t=$('toast');t.textContent='인쇄 창이 열리면 대상(프린터)을 "PDF로 저장"으로 선택하세요.';t.classList.remove('hide');setTimeout(()=>{window.print();setTimeout(()=>t.classList.add('hide'),1500)},900)};
 $('rinfo').textContent='기본 보기: 최근 30일 기록';$('sd').value=today();$('date').value=today();
 </script></body></html>
