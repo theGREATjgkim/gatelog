@@ -218,6 +218,27 @@ main{max-width:1280px}
  #p2 #gtbl tr{grid-template-columns:78px minmax(150px,1.1fr) minmax(170px,1.5fr) repeat(3,64px) 80px auto;grid-template-areas:"t n h a i o s b" "t c h a i o s b";row-gap:0}
  #p2 #gtbl td:nth-child(9){flex-wrap:nowrap;max-width:230px}
 }
+
+/* ===== 등록 목록: 오늘 등록 / 오늘 방문 구분 ===== */
+.sflt{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.sflt .f1{flex:0 0 200px}.sflt .f2{flex:1 1 220px}.sflt .btn{white-space:nowrap}
+.schips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.schips.off .chip{opacity:.45}
+.chip{font-family:inherit;font-size:14.3px;font-weight:700;border:1.5px solid transparent;border-radius:999px;padding:5px 14px;min-height:36px;cursor:pointer;white-space:nowrap}
+.chip.all{background:#f1e8d8;color:#5a1a26;border-color:#e4d8c6}.chip.all[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.reg{background:#dbeafe;color:#1e4fa0}.chip.reg[aria-pressed=true]{background:#1e4fa0;color:#fff}
+.chip.vis{background:#dcefe4;color:#1f6a47}.chip.vis[aria-pressed=true]{background:#1f6a47;color:#fff}
+.schips .cnt{margin-left:auto;font-size:14.3px;color:var(--sub)}
+.cls{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.cls.reg{background:#dbeafe;color:#1e4fa0}.cls.vis{background:#dcefe4;color:#1f6a47}
+#stbl th:nth-child(1){width:112px}#stbl th:nth-child(6){width:118px}#stbl th:nth-child(7){width:132px}
+#stbl td:first-child{border-left:4px solid transparent}
+#stbl tr.rg td:first-child{border-left-color:#2b6cc4}#stbl tr.vs td:first-child{border-left-color:#2f8a5f}
+#stbl .dtm b{display:block;font-weight:700}
+#stbl .st{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#stbl .acts{white-space:nowrap}#stbl .btn{min-height:34px;padding:6px 12px;font-size:14.3px}
+#stbl td.empty{text-align:center;color:var(--sub);padding:22px}
+@media(max-width:720px){#stbl tr.rg{border-left:6px solid #2b6cc4}#stbl tr.vs{border-left:6px solid #2f8a5f}#stbl td:first-child{border-left:0}#stbl .st{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}.sflt .f1{flex:1 1 100%}#stbl .dtm b{display:inline;margin-right:6px}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -248,7 +269,10 @@ main{max-width:1280px}
  <div><label>차량번호 <span class="op">(선택)</span></label><input id="car"></div>
  </div><div style="margin-top:12px"><label>비고 <span class="op">(선택)</span></label><textarea id="memo" rows="2"></textarea></div>
  <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" onclick="resetF()">초기화</button></div></form></div>
- <div class="card"><h3 style="margin-top:0">등록 목록</h3><div class="row"><div><label>날짜</label><input type="date" id="sd" onchange="renderStaff()"></div><div><label>검색</label><input id="sq" oninput="renderStaff()" placeholder="이름/차량/연락처"></div></div><div style="overflow:auto"><table id="stbl"></table></div></div>
+ <div class="card"><h3 style="margin-top:0">등록 목록</h3>
+  <div class="sflt"><div class="f1"><label>방문일 조회</label><input type="date" id="sd" onchange="renderStaff()"></div><div class="f2"><label>검색</label><input id="sq" oninput="renderStaff()" placeholder="이름/차량/연락처"></div><button type="button" class="btn s" onclick="clearSF()">오늘 목록으로</button></div>
+  <div class="schips" id="schips"></div>
+  <div style="overflow:auto"><table id="stbl"></table></div></div>
 </section>
 
 <section id="p2" class="hide">
@@ -348,9 +372,26 @@ window.walkIn=async e=>{e.preventDefault();const now=new Date();
   date:today(),time:now.toTimeString().slice(0,5),status:'입장',walkin:true,arrivedAt:now.toISOString(),inAt:now.toISOString(),outAt:null,gateMemo:'',createdBy:user.email,createdAt:now.toISOString()};
  try{await addDoc(col,o);e.target.reset();$('wcnt').value=1;$('walk').classList.add('hide')}catch(x){fail(x)}};
 
-function renderStaff(){const sd=$('sd').value,q=$('sq').value.toLowerCase();
- const r=DATA.filter(x=>(!sd||x.date==sd)&&(!q||(x.name+x.car+x.phone).toLowerCase().includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
- $('stbl').innerHTML='<tr><th>일자</th><th>시간</th><th>방문자</th><th>구분</th><th>차량</th><th>대상</th><th>목적</th><th>등록자</th><th>상태</th><th></th></tr>'+r.map(x=>`<tr><td>${x.date}</td><td>${x.time||'-'}</td><td>${esc(x.name)}<br><small>${esc(x.org)} ${esc(x.phone)}</small></td><td>${x.kind}</td><td>${esc(x.car)}</td><td>${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}</td><td>${esc(x.purpose)}</td><td>${esc(x.by)}</td><td>${tag(x)}</td><td><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button>`:`<button class="btn r" onclick="del('${x.id}')">취소</button>`}</td></tr>`).join('')}
+const cday=x=>{if(!x.createdAt)return '';const d=new Date(x.createdAt);return isNaN(d)?'':new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let sf='all';
+window.setSF=k=>{sf=k;renderStaff()};
+window.clearSF=()=>{$('sd').value='';$('sq').value='';sf='all';renderStaff()};
+function renderStaff(){const sd=$('sd').value,q=$('sq').value.toLowerCase(),t=today();
+ const isReg=x=>cday(x)==t,isVis=x=>x.date==t,hit=x=>!q||(x.name+x.car+x.phone).toLowerCase().includes(q);
+ const base=DATA.filter(x=>isReg(x)||isVis(x)),nR=base.filter(isReg).length,nV=base.filter(isVis).length,free=!sd&&!q;
+ let r;
+ if(sd)r=DATA.filter(x=>x.date==sd&&hit(x));
+ else if(q)r=DATA.filter(hit);
+ else r=base.filter(x=>sf=='all'||(sf=='reg'?isReg(x):isVis(x)));
+ r.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ const ch=(k,l,n)=>`<button type="button" class="chip ${k}" aria-pressed="${free&&sf==k}" onclick="setSF('${k}')">${l} ${n}</button>`;
+ const note=sd?`방문일 ${sd} 조회 중 · ${r.length}건`:q?`검색 결과 (최근 30일) · ${r.length}건`:`총 ${r.length}건`;
+ $('schips').className='schips'+(free?'':' off');
+ $('schips').innerHTML=ch('all','전체',base.length)+ch('reg','오늘 등록',nR)+ch('vis','오늘 방문',nV)+`<span class="cnt">${note}</span>`;
+ const head='<tr class="hd"><th>일시</th><th>방문자</th><th>구분</th><th>대상 · 목적</th><th>등록자</th><th>상태</th><th></th></tr>';
+ $('stbl').innerHTML=head+(r.length?r.map(x=>{const rg=isReg(x),vs=isVis(x);
+  const cls=(rg?'<span class="cls reg">오늘 등록</span>':'')+(vs?'<span class="cls vis">오늘 방문</span>':'');
+  return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button>`:`<button class="btn r" onclick="del('${x.id}')">취소</button>`}</td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
 function renderGate(){const all=DATA.filter(x=>x.date==today()&&x.status!='취소'),q=$('gq').value.toLowerCase();
  const c=s=>all.filter(x=>x.status==s).length,w=s=>all.filter(x=>x.status==s&&x.walkin).length;
  $('stats').innerHTML=`<div class="stat">오늘 전체<b>${all.length}</b></div><div class="stat">도착 후 입장 대기<b>${c('도착')}</b></div><div class="stat">교내 체류<b>${c('입장')}</b><small>현장 ${w('입장')}명 포함</small></div><div class="stat">퇴장<b>${c('퇴장')}</b><small>현장 ${w('퇴장')}명 포함</small></div><div class="stat">현장 기록<b>${all.filter(x=>x.walkin).length}</b></div>`;
@@ -380,7 +421,7 @@ window.csv=()=>{const h=['일자','시간','담당부서','구분','성명','방
 function labelize(t){const rs=[...t.rows];if(!rs.length)return;const hd=[...rs[0].cells].map(c=>c.textContent);rs[0].classList.add('hd');
  rs.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(hd[i]!==undefined)c.dataset.label=hd[i]}))}
 ['stbl','gtbl','atbl'].forEach(i=>new MutationObserver(()=>labelize($(i))).observe($(i),{childList:true}));
-let day=today();setInterval(()=>{const n=today();if(n==day)return;['sd','date'].forEach(i=>{if($(i).value==day)$(i).value=n});day=n;if(user){if(user.email===GUARD_EMAIL)subscribe();else purge()}renderAll()},60000);
+let day=today();setInterval(()=>{const n=today();if(n==day)return;if($('date').value==day)$('date').value=n;day=n;if(user){if(user.email===GUARD_EMAIL)subscribe();else purge()}renderAll()},60000);
 
 /* 인쇄 / PDF 저장 */
 const TITLE0=document.title;
@@ -391,5 +432,5 @@ window.addEventListener('beforeprint',()=>{if($('p3').classList.contains('hide')
 window.addEventListener('afterprint',()=>{document.title=TITLE0});
 window.printDoc=()=>window.print();
 window.pdfSave=()=>{const t=$('toast');t.textContent='인쇄 창이 열리면 대상(프린터)을 "PDF로 저장"으로 선택하세요.';t.classList.remove('hide');setTimeout(()=>{window.print();setTimeout(()=>t.classList.add('hide'),1500)},900)};
-$('rinfo').textContent='기본 보기: 최근 30일 기록';$('sd').value=today();$('date').value=today();
+$('rinfo').textContent='기본 보기: 최근 30일 기록';$('sd').value='';$('date').value=today();
 </script></body></html>
