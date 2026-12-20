@@ -239,6 +239,16 @@ main{max-width:1280px}
 #stbl .acts{white-space:nowrap}#stbl .btn{min-height:34px;padding:6px 12px;font-size:14.3px}
 #stbl td.empty{text-align:center;color:var(--sub);padding:22px}
 @media(max-width:720px){#stbl tr.rg{border-left:6px solid #2b6cc4}#stbl tr.vs{border-left:6px solid #2f8a5f}#stbl td:first-child{border-left:0}#stbl .st{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}.sflt .f1{flex:1 1 100%}#stbl .dtm b{display:inline;margin-right:6px}}
+
+/* ===== 교문 확인: 검색 / 현장 방문자 기록 반반 ===== */
+.gtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.gtop .card{margin-bottom:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.gsearch label{margin:0}
+.gwalk{background:#E1F5EE;border:2px solid #0F6E56!important}
+.gwalk .wt{font-size:17.6px;font-weight:700;color:#085041}.gwalk .ws{font-size:14.3px;color:#0F6E56}
+.wbtn{width:100%;min-height:52px;border:0;border-radius:10px;background:#0F6E56;color:#fff;font-family:inherit;font-size:19px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.wbtn:hover{background:#085041}.wbtn:active{transform:translateY(1px)}
+@media(max-width:720px){.gtop{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -276,9 +286,11 @@ main{max-width:1280px}
 </section>
 
 <section id="p2" class="hide">
- <div class="card">
- <div class="row"><div style="flex:1"><label>오늘 방문자 검색 (이름·차량번호·연락처)</label><input id="gq" oninput="renderGate()" style="font-size:19.8px" placeholder="검색"></div>
- <button class="btn o" onclick="$('walk').classList.toggle('hide')">＋ 현장 방문자 기록</button></div></div>
+ <div class="gtop">
+ <div class="card gsearch"><label for="gq">오늘 방문자 검색 (이름·차량번호·연락처)</label><input id="gq" oninput="renderGate()" style="font-size:19.8px" placeholder="검색"></div>
+ <div class="card gwalk"><div><div class="wt">사전 등록 없는 방문자</div><div class="ws">현장에서 바로 등록하세요.</div></div>
+ <button type="button" class="wbtn" onclick="$('walk').classList.toggle('hide')">＋ 현장 방문자 기록</button></div>
+ </div>
  <div id="walk" class="card hide" style="border:2px solid #c2410c"><h3 style="margin-top:0">사전 등록 없는 방문자 (현장 기록)</h3>
  <form onsubmit="walkIn(event)"><p><small>수집 항목: 성명, 연락처, 소속, 차량번호 · 목적: 학교 출입 관리 · 보유 기간: 방문일로부터 12개월 (이후 자동 삭제) · 동의를 거부할 수 있으며, 이 경우 출입이 제한될 수 있습니다.</small></p><label><input type="checkbox" required style="width:auto"> 방문자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다</label><div class="grid">
  <div><label>소속 *</label><select id="wdept" required><option value="">선택</option><option>중 교무실</option><option>고 교무실</option><option>행정실</option></select></div>
