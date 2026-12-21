@@ -262,6 +262,16 @@ main{max-width:1280px}
 
 /* 선택 목록을 펼쳤을 때 맨 윗칸("선택") 색 통일 */
 #p1 #f select option[value=""],#walk select option[value=""]{background:#eaf3fd;color:#1b2a41}
+
+/* ===== 방문 수정: 확대 모달 ===== */
+#emodal{width:min(920px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var(--ink);box-shadow:0 20px 60px #0006;overscroll-behavior:contain}
+#emodal::backdrop{background:#0008}
+#p1 #emodal{padding:22px 24px;margin:auto}
+#p1 #emodal h3{font-size:22px;margin:0 0 12px}
+#p1 #emodal .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 14px}
+#p1 #emodal label{font-size:16px}
+#p1 #emodal input:not([type=checkbox]),#p1 #emodal select,#p1 #emodal textarea{font-size:19px;min-height:48px;padding:9px 12px}
+#p1 #emodal .btn{font-size:18px;min-height:50px;padding:9px 26px}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -291,7 +301,8 @@ main{max-width:1280px}
  <div><label>연락처 <span class="op">(선택)</span></label><input id="phone" placeholder="010-0000-0000"></div>
  <div><label>차량번호 <span class="op">(선택)</span></label><input id="car"></div>
  </div><div style="margin-top:12px"><label>비고 <span class="op">(선택)</span></label><textarea id="memo" rows="2"></textarea></div>
- <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" onclick="resetF()">초기화</button></div></form></div>
+ <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" id="freset" onclick="resetF()">초기화</button></div></form></div>
+ <dialog id="emodal" class="card" aria-labelledby="ftitle" oncancel="event.preventDefault();resetF()" onclose="if(!this.open&&$('id').value)resetF()"></dialog>
  <div class="card"><h3 style="margin-top:0">등록 목록</h3>
   <div class="sflt"><div class="f1"><label>방문일 조회</label><input type="date" id="sd" onchange="renderStaff()"></div><div class="f2"><label>검색</label><input id="sq" oninput="renderStaff()" placeholder="이름/차량/연락처"></div><button type="button" class="btn s" onclick="clearSF()">오늘 목록으로</button></div>
   <div class="schips" id="schips"></div>
@@ -367,16 +378,23 @@ window.doLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{user=u;
  if(u){$('login').classList.add('hide');$('app').classList.remove('hide');const guard=u.email===GUARD_EMAIL;$('who').textContent=guard?'정문근무자':'등록자';$('t1').classList.toggle('hide',guard);$('t3').classList.toggle('hide',guard);DATA=[];ARCH=null;tab(guard?2:1);if(!guard)purge();
   subscribe()}
- else{unsub&&unsub();$('app').classList.add('hide');$('login').classList.remove('hide')}});
+ else{resetF();unsub&&unsub();$('app').classList.add('hide');$('login').classList.remove('hide')}});
 
 window.tab=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)});renderAll()};
 
 window.save=async e=>{e.preventDefault();const id=$('id').value;
  const o={dept:$('dept').value,kind:$('kind').value,name:$('name').value.trim(),org:$('org').value,phone:$('phone').value,car:$('car').value.trim(),cnt:$('cnt').value,date:$('date').value,time:$('time').value,host:$('host').value,purpose:$('purpose').value,by:$('by').value.trim(),memo:$('memo').value};
  try{if(id)await updateDoc(doc(db,'visits',id),o);else await addDoc(col,{...o,status:'예정',walkin:false,inAt:null,outAt:null,gateMemo:'',createdBy:user.email,createdAt:new Date().toISOString()});resetF()}catch(x){fail(x)}};
-window.resetF=()=>{$('f').reset();$('id').value='';$('date').value=today();$('ftitle').textContent='방문 사전 등록'};
+let draft=null,home=null;
+window.resetF=()=>{$('f').reset();$('id').value='';$('date').value=today();$('ftitle').textContent='방문 사전 등록';closeEdit()};
+function closeEdit(){if(!home)return;const card=home;home=null;
+ card.append($('ftitle'),$('f'));card.style.minHeight='';$('freset').textContent='초기화';
+ if($('emodal').open)$('emodal').close();
+ draft.forEach(([el,v,c])=>{el.value=v;el.checked=c});draft=null}
 const ensureOpt=(i,v)=>{if(v&&![...$(i).options].some(o=>o.value==v||o.text==v))$(i).add(new Option(v,v))};
-window.edit=id=>{const x=DATA.find(v=>v.id==id);['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';scrollTo(0,0)};
+window.edit=id=>{const x=DATA.find(v=>v.id==id);if(!x)return;
+ const card=$('f').parentElement;draft=[...$('f').elements].filter(el=>el.id!='id'&&el.tagName!='BUTTON').map(el=>[el,el.value,el.checked]);$('f').reset();
+ home=card;card.style.minHeight=card.offsetHeight+'px';$('emodal').append($('ftitle'),$('f'));$('freset').textContent='닫기';['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';$('emodal').showModal();$('emodal').scrollTop=0};
 window.del=async id=>{const x=DATA.find(v=>v.id==id);if(x&&confirm(`${x.name} 방문 등록을 취소할까요?`))try{await updateDoc(doc(db,'visits',id),{status:'취소',prevStatus:x.status,handledBy:user.email})}catch(e){fail(e)}};
 window.restore=async id=>{const x=DATA.find(v=>v.id==id);if(x)try{await updateDoc(doc(db,'visits',id),{status:x.prevStatus||'예정',handledBy:user.email})}catch(e){fail(e)}};
 
