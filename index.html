@@ -272,6 +272,7 @@ main{max-width:1280px}
 #p1 #emodal label{font-size:16px}
 #p1 #emodal input:not([type=checkbox]),#p1 #emodal select,#p1 #emodal textarea{font-size:19px;min-height:48px;padding:9px 12px}
 #p1 #emodal .btn{font-size:18px;min-height:50px;padding:9px 26px}
+#dmodal{width:min(420px,92vw);margin:auto;color:var(--ink)}#dmodal::backdrop{background:#0008}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -303,6 +304,11 @@ main{max-width:1280px}
  </div><div style="margin-top:12px"><label>비고 <span class="op">(선택)</span></label><textarea id="memo" rows="2"></textarea></div>
  <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" id="freset" onclick="resetF()">초기화</button></div></form></div>
  <dialog id="emodal" class="card" aria-labelledby="ftitle" oncancel="event.preventDefault();resetF()" onclose="if(!this.open&&$('id').value)resetF()"></dialog>
+ <dialog id="dmodal" class="card" aria-labelledby="dtitle" onclose="if(!this.open)closeDel()">
+  <form onsubmit="confirmDel(event)"><h3 id="dtitle" style="margin-top:0">방문 등록 삭제</h3><p id="dmsg"></p>
+  <label for="dpw">로그인 비밀번호</label><input id="dpw" type="password" autocomplete="off" required>
+  <p class="err" id="derr" role="alert"></p>
+  <div class="row"><button class="btn r" id="dok">삭제</button><button type="button" class="btn s" onclick="closeDel()">닫기</button></div></form></dialog>
  <div class="card"><h3 style="margin-top:0">등록 목록</h3>
   <div class="sflt"><div class="f1"><label>방문일 조회</label><input type="date" id="sd" onchange="renderStaff()"></div><div class="f2"><label>검색</label><input id="sq" oninput="renderStaff()" placeholder="이름/차량/연락처"></div><button type="button" class="btn s" onclick="clearSF()">오늘 목록으로</button></div>
   <div class="schips" id="schips"></div>
@@ -339,7 +345,7 @@ main{max-width:1280px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence,browserSessionPersistence,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,doc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,where,getDocs,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 firebaseConfig 값으로 교체 ▼▼ */
@@ -378,7 +384,7 @@ window.doLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{user=u;
  if(u){$('login').classList.add('hide');$('app').classList.remove('hide');const guard=u.email===GUARD_EMAIL;$('who').textContent=guard?'정문근무자':'등록자';$('t1').classList.toggle('hide',guard);$('t3').classList.toggle('hide',guard);DATA=[];ARCH=null;tab(guard?2:1);if(!guard)purge();
   subscribe()}
- else{resetF();unsub&&unsub();$('app').classList.add('hide');$('login').classList.remove('hide')}});
+ else{resetF();closeDel();unsub&&unsub();$('app').classList.add('hide');$('login').classList.remove('hide')}});
 
 window.tab=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)});renderAll()};
 
@@ -395,7 +401,18 @@ const ensureOpt=(i,v)=>{if(v&&![...$(i).options].some(o=>o.value==v||o.text==v))
 window.edit=id=>{const x=DATA.find(v=>v.id==id);if(!x)return;
  const card=$('f').parentElement;draft=[...$('f').elements].filter(el=>el.id!='id'&&el.tagName!='BUTTON').map(el=>[el,el.value,el.checked]);$('f').reset();
  home=card;card.style.minHeight=card.offsetHeight+'px';$('emodal').append($('ftitle'),$('f'));$('freset').textContent='닫기';['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';$('emodal').showModal();$('emodal').scrollTop=0};
-window.del=async id=>{const x=DATA.find(v=>v.id==id);if(x&&confirm(`${x.name} 방문 등록을 취소할까요?`))try{await updateDoc(doc(db,'visits',id),{status:'취소',prevStatus:x.status,handledBy:user.email})}catch(e){fail(e)}};
+let delId=null,delBusy=false;
+window.del=id=>{const x=DATA.find(v=>v.id==id);if(!x)return;delId=id;
+ $('dmsg').textContent=`${x.date} ${x.time||''} · ${x.name} 방문 등록을 삭제합니다. 삭제하면 복구할 수 없습니다.`;
+ $('dpw').value='';$('derr').textContent='';$('dmodal').showModal();$('dpw').focus()};
+window.closeDel=()=>{delId=null;$('dpw').value='';if($('dmodal').open)$('dmodal').close()};
+window.confirmDel=async e=>{e.preventDefault();if(delBusy||!delId)return;const id=delId,pw=$('dpw').value;
+ delBusy=true;$('dok').disabled=true;$('derr').textContent='';
+ try{await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,pw));
+  if(delId!==id)return;
+  await deleteDoc(doc(db,'visits',id));closeDel()}
+ catch(x){$('derr').textContent=['auth/wrong-password','auth/invalid-credential'].includes(x.code)?'비밀번호가 올바르지 않습니다.':'삭제하지 못했습니다: '+(x.code||x.message)}
+ finally{delBusy=false;$('dok').disabled=false}};
 window.restore=async id=>{const x=DATA.find(v=>v.id==id);if(x)try{await updateDoc(doc(db,'visits',id),{status:x.prevStatus||'예정',handledBy:user.email})}catch(e){fail(e)}};
 
 window.setS=async(id,s)=>{const p={status:s,handledBy:user.email};
@@ -434,7 +451,7 @@ function renderStaff(){const sd=$('sd').value,q=$('sq').value.toLowerCase(),t=to
  const head='<tr class="hd"><th>일시</th><th>방문자</th><th>구분</th><th>대상 · 목적</th><th>등록자</th><th>상태</th><th></th></tr>';
  $('stbl').innerHTML=head+(r.length?r.map(x=>{const rg=isReg(x),vs=isVis(x);
   const cls=(rg?'<span class="cls reg">오늘 등록</span>':'')+(vs?'<span class="cls vis">오늘 방문</span>':'');
-  return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button>`:`<button class="btn r" onclick="del('${x.id}')">취소</button>`}</td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
+  return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button> `:''}<button class="btn r" onclick="del('${x.id}')">삭제</button></td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
 function renderGate(){const all=DATA.filter(x=>x.date==today()&&x.status!='취소'),q=$('gq').value.toLowerCase();
  const c=s=>all.filter(x=>x.status==s).length,w=s=>all.filter(x=>x.status==s&&x.walkin).length;
  $('stats').innerHTML=`<div class="stat">오늘 전체<b>${all.length}</b></div><div class="stat">도착 후 입장 대기<b>${c('도착')}</b></div><div class="stat">교내 체류<b>${c('입장')}</b><small>현장 ${w('입장')}명 포함</small></div><div class="stat">퇴장<b>${c('퇴장')}</b><small>현장 ${w('퇴장')}명 포함</small></div><div class="stat">현장 기록<b>${all.filter(x=>x.walkin).length}</b></div>`;
