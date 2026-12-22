@@ -277,6 +277,17 @@ main{max-width:1280px}
 header h1{display:flex;align-items:center;gap:8px}
 header h1 .logo{width:44px;height:44px;flex:none}
 @media(max-width:720px){header h1 .logo{width:34px;height:34px}}
+/* ===== 현황판 A안: 방문 흐름형 ===== */
+#p2 #stats{display:flex;flex-wrap:wrap;gap:28px}
+#p2 #stats .stat{position:relative;flex:1 1 0;min-width:90px;border:0;border-radius:14px;padding:12px 8px;color:var(--ink)}
+#p2 #stats .stat small{min-height:15px}
+#p2 #stats .s0{background:#7a1f2e;color:#fff;margin-right:10px}
+#p2 #stats .s0 b,#p2 #stats .s0 small{color:#fff}
+#p2 #stats .s1{background:#fdf0e4}#p2 #stats .s1 b{color:#a8430a}
+#p2 #stats .s2{background:#e4f4ee}#p2 #stats .s2 b{color:#17664f}
+#p2 #stats .s3{background:#eef1f5}#p2 #stats .s3 b{color:#475569}
+#p2 #stats .s2::before,#p2 #stats .s3::before{content:"›";position:absolute;left:-19px;top:50%;transform:translateY(-50%);font-size:26px;color:#8a6d70}
+@media(max-width:600px){#p2 #stats{gap:8px 20px}#p2 #stats .s0{flex-basis:100%;margin:0}#p2 #stats .stat{min-width:0}#p2 #stats .s2::before,#p2 #stats .s3::before{left:-14px}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -334,7 +345,7 @@ header h1 .logo{width:44px;height:44px;flex:none}
  <div><label>연락처 <span class="rq">*</span></label><input id="wphone" required></div>
  <div><label>방문 대상 <span class="rq">*</span></label><input id="whost" required></div>
  <div><label>방문 목적 <span class="rq">*</span></label><input id="wpurpose" required></div>
- <div><label>신분증 확인</label><select id="widchk" required><option value="">선택</option><option>확인함</option><option>미확인</option></select></div>
+ <div><label>신분증 확인 <span class="rq">*</span></label><select id="widchk" required><option value="">선택</option><option>확인함</option><option>미확인</option></select></div>
  <div><label>방문자 소속(업체명)</label><input id="worg"></div>
  <div><label>차량번호</label><input id="wcar"></div>
  <div><label>인원</label><input id="wcnt" type="number" min="1" value="1"></div>
@@ -462,14 +473,14 @@ function renderStaff(){const sd=$('sd').value,q=$('sq').value.toLowerCase(),t=to
  const note=sd?`방문일 ${sd} 조회 중 · ${r.length}건`:per?`방문일 ${from} ~ ${t}${q?' 검색 결과':''} · ${r.length}건`:q?`검색 결과 (최근 30일) · ${r.length}건`:`총 ${r.length}건`;
  document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',!sd&&b.dataset.per==per));
  $('schips').className='schips'+(free?'':' off');
- $('schips').innerHTML=ch('all','전체',base.length)+ch('reg','오늘 등록',nR)+ch('vis','오늘 방문',nV)+`<span class="cnt">${note}</span>`;
+ $('schips').innerHTML=ch('all','오늘 전체',base.length)+ch('reg','오늘 등록',nR)+ch('vis','오늘 방문',nV)+`<span class="cnt">${note}</span>`;
  const head='<tr class="hd"><th>일시</th><th>방문자</th><th>구분</th><th>대상 · 목적</th><th>등록자</th><th>상태</th><th></th></tr>';
  $('stbl').innerHTML=head+(r.length?r.map(x=>{const rg=isReg(x),vs=isVis(x);
   const cls=(rg?'<span class="cls reg">오늘 등록</span>':'')+(vs?'<span class="cls vis">오늘 방문</span>':'');
   return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button> `:''}<button class="btn r" onclick="del('${x.id}')">삭제</button></td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
 function renderGate(){const all=DATA.filter(x=>x.date==today()&&x.status!='취소'),q=$('gq').value.toLowerCase();
  const c=s=>all.filter(x=>x.status==s).length,w=s=>all.filter(x=>x.status==s&&x.walkin).length;
- $('stats').innerHTML=`<div class="stat">오늘 전체<b>${all.length}</b></div><div class="stat">도착 후 입장 대기<b>${c('도착')}</b></div><div class="stat">교내 체류<b>${c('입장')}</b><small>현장 ${w('입장')}명 포함</small></div><div class="stat">퇴장<b>${c('퇴장')}</b><small>현장 ${w('퇴장')}명 포함</small></div><div class="stat">현장 기록<b>${all.filter(x=>x.walkin).length}</b></div>`;
+ $('stats').innerHTML=`<div class="stat s0">오늘 전체<b>${all.length}</b><small>현장 기록 ${all.filter(x=>x.walkin).length}명</small></div><div class="stat s1">도착 후 입장 대기<b>${c('도착')}</b><small></small></div><div class="stat s2">교내 체류<b>${c('입장')}</b><small>현장 ${w('입장')}명 포함</small></div><div class="stat s3">퇴장<b>${c('퇴장')}</b><small>현장 ${w('퇴장')}명 포함</small></div>`;
  const o={도착:0,입장:1,예정:2,퇴장:3,거부:4};
  const r=all.filter(x=>!q||(x.name+x.car+x.phone).toLowerCase().includes(q)).sort((a,b)=>o[a.status]-o[b.status]||(a.time||'').localeCompare(b.time||''));
  const act=x=>x.status=='예정'?`<button class="btn o" onclick="setS('${x.id}','도착')">도착</button> <button class="btn g" onclick="setS('${x.id}','입장')">입장</button> <button class="btn r" onclick="setS('${x.id}','거부')">거부</button>`
