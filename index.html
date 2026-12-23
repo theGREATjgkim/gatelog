@@ -296,6 +296,11 @@ html body #p2 .gwalk .wbtn{background:#2b4570!important;border-color:#2b4570!imp
 html body #p2 #walk{border:2px solid #2b4570!important}
 html body #p2 #walk h3{color:#1f3358!important}
 html body #p2 #walk form button:not([type=button]){background:#2b4570!important;border-color:#2b4570!important;color:#fff!important}
+/* 정문 전달 내용 강조 */
+.gmemo-in{margin-top:12px;padding:12px;border:2px solid #e0a100;border-radius:12px;background:#fff6c7}
+.gmemo-in label{font-weight:800;color:#6b4200}
+html body .gmemo-in textarea{background:#fffdf2!important;border:1px solid #e0a100!important;color:#1f1f1f}
+.gmemo{margin-top:6px;padding:8px 10px;border-left:6px solid #d97706;border-radius:8px;background:#ffe766;color:#3d2600;font-weight:700;font-size:1.05em;white-space:pre-wrap;text-align:left}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 </head><body>
 
@@ -320,11 +325,11 @@ html body #p2 #walk form button:not([type=button]){background:#2b4570!important;
  <div><label>방문 대상(교사/부서) <span class="rq">*</span></label><input id="host" required></div>
  <div><label>방문 목적 <span class="rq">*</span></label><input id="purpose" required></div>
  <div><label>방문 인원 <span class="rq">*</span></label><input id="cnt" type="number" min="1" value="1" required></div>
- <div><label>등록자 (성명) <span class="rq">*</span></label><input id="by" required></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:span 2"><div><label>등록자 (성명) <span class="rq">*</span></label><input id="by" required></div><div><label>등록자 내선번호 <span class="rq">*</span></label><input id="byext" type="tel" inputmode="numeric" required></div></div>
  <div><label>방문자 소속(업체명) <span class="op">(선택)</span></label><input id="org"></div>
  <div><label>연락처 <span class="op">(선택)</span></label><input id="phone" placeholder="010-0000-0000"></div>
  <div><label>차량번호 <span class="op">(선택)</span></label><input id="car"></div>
- </div><div style="margin-top:12px"><label>비고 <span class="op">(선택)</span></label><textarea id="memo" rows="2"></textarea></div>
+ </div><div class="gmemo-in"><label for="memo">📢 비고(정문 전달 내용) <span class="op">(선택)</span></label><textarea id="memo" rows="2" placeholder="정문 근무자에게 전달할 내용"></textarea></div>
  <div class="row" style="margin-top:12px"><button class="btn">저장</button><button type="button" class="btn s" id="freset" onclick="resetF()">초기화</button></div></form></div>
  <dialog id="emodal" class="card" aria-labelledby="ftitle" oncancel="event.preventDefault();resetF()" onclose="if(!this.open&&$('id').value)resetF()"></dialog>
  <dialog id="dmodal" class="card" aria-labelledby="dtitle" onclose="if(!this.open)closeDel()">
@@ -420,7 +425,7 @@ onAuthStateChanged(auth,u=>{user=u;
 window.tab=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)});renderAll()};
 
 window.save=async e=>{e.preventDefault();const id=$('id').value;
- const o={dept:$('dept').value,kind:$('kind').value,name:$('name').value.trim(),org:$('org').value,phone:$('phone').value,car:$('car').value.trim(),cnt:$('cnt').value,date:$('date').value,time:$('time').value,host:$('host').value,purpose:$('purpose').value,by:$('by').value.trim(),memo:$('memo').value};
+ const o={dept:$('dept').value,kind:$('kind').value,name:$('name').value.trim(),org:$('org').value,phone:$('phone').value,car:$('car').value.trim(),cnt:$('cnt').value,date:$('date').value,time:$('time').value,host:$('host').value,purpose:$('purpose').value,by:$('by').value.trim(),byext:$('byext').value.trim(),memo:$('memo').value};
  try{if(id)await updateDoc(doc(db,'visits',id),o);else await addDoc(col,{...o,status:'예정',walkin:false,inAt:null,outAt:null,gateMemo:'',createdBy:user.email,createdAt:new Date().toISOString()});resetF()}catch(x){fail(x)}};
 let draft=null,home=null;
 window.resetF=()=>{$('f').reset();$('id').value='';$('date').value=today();$('ftitle').textContent='방문 사전 등록';closeEdit()};
@@ -431,7 +436,7 @@ function closeEdit(){if(!home)return;const card=home;home=null;
 const ensureOpt=(i,v)=>{if(v&&![...$(i).options].some(o=>o.value==v||o.text==v))$(i).add(new Option(v,v))};
 window.edit=id=>{const x=find(id);if(!x)return;
  const card=$('f').parentElement;draft=[...$('f').elements].filter(el=>el.id!='id'&&el.tagName!='BUTTON').map(el=>[el,el.value,el.checked]);$('f').reset();
- home=card;card.style.minHeight=card.offsetHeight+'px';$('emodal').append($('ftitle'),$('f'));$('freset').textContent='닫기';['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';$('emodal').showModal();$('emodal').scrollTop=0};
+ home=card;card.style.minHeight=card.offsetHeight+'px';$('emodal').append($('ftitle'),$('f'));$('freset').textContent='닫기';['dept','kind','time'].forEach(k=>ensureOpt(k,x[k]));for(const k of ['dept','kind','name','org','phone','car','cnt','date','time','host','purpose','by','byext','memo'])$(k).value=x[k]||'';$('id').value=id;$('ftitle').textContent='방문 수정';$('emodal').showModal();$('emodal').scrollTop=0};
 let delId=null,delBusy=false;
 window.del=id=>{const x=find(id);if(!x)return;delId=id;
  $('dmsg').textContent=`${x.date} ${x.time||''} · ${x.name} 방문 등록을 삭제합니다. 삭제하면 복구할 수 없습니다.`;
@@ -485,7 +490,7 @@ function renderStaff(){const sd=$('sd').value,q=$('sq').value.toLowerCase(),t=to
  const head='<tr class="hd"><th>일시</th><th>방문자</th><th>구분</th><th>대상 · 목적</th><th>등록자</th><th>상태</th><th></th></tr>';
  $('stbl').innerHTML=head+(r.length?r.map(x=>{const rg=isReg(x),vs=isVis(x);
   const cls=(rg?'<span class="cls reg">오늘 등록</span>':'')+(vs?'<span class="cls vis">오늘 방문</span>':'');
-  return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button> `:''}<button class="btn r" onclick="del('${x.id}')">삭제</button></td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
+  return `<tr class="${rg?'rg':vs?'vs':''}"><td data-label="일시"><div class="dtm"><b>${x.date}</b><small>${x.time||'-'}</small></div></td><td data-label="방문자"><div><b>${esc(x.name)}</b>${x.org||x.phone?'<br><small>'+esc(x.org)+' '+esc(x.phone)+'</small>':''}${x.car?'<br><small>차량 '+esc(x.car)+'</small>':''}</div></td><td data-label="구분">${x.kind}</td><td data-label="대상">${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}${x.purpose?'<br><small>'+esc(x.purpose)+'</small>':''}</td><td data-label="등록자">${esc(x.by)}${x.byext?'<br><small>내선 '+esc(x.byext)+'</small>':''}</td><td data-label="상태"><div class="st">${tag(x)}${cls}</div></td><td class="acts"><button class="btn s" onclick="edit('${x.id}')">수정</button> ${x.status=='취소'?`<button class="btn o" onclick="restore('${x.id}')">복구</button> `:''}<button class="btn r" onclick="del('${x.id}')">삭제</button></td></tr>`}).join(''):'<tr><td class="empty" colspan="7">표시할 내역이 없습니다.</td></tr>')}
 function renderGate(){const all=DATA.filter(x=>x.date==today()&&x.status!='취소'),q=$('gq').value.toLowerCase();
  const c=s=>all.filter(x=>x.status==s).length,w=s=>all.filter(x=>x.status==s&&x.walkin).length;
  $('stats').innerHTML=`<div class="stat s0">오늘 전체<b>${all.length}</b><small>현장 기록 ${all.filter(x=>x.walkin).length}명</small></div><div class="stat s1">도착 후 입장 대기<b>${c('도착')}</b><small></small></div><div class="stat s2">교내 체류<b>${c('입장')}</b><small>현장 ${w('입장')}명 포함</small></div><div class="stat s3">퇴장<b>${c('퇴장')}</b><small>현장 ${w('퇴장')}명 포함</small></div>`;
@@ -494,7 +499,7 @@ function renderGate(){const all=DATA.filter(x=>x.date==today()&&x.status!='취�
  const act=x=>x.status=='예정'?`<button class="btn o" onclick="setS('${x.id}','도착')">도착</button> <button class="btn g" onclick="setS('${x.id}','입장')">입장</button> <button class="btn r" onclick="setS('${x.id}','거부')">거부</button>`
   :x.status=='도착'?`<button class="btn g" onclick="setS('${x.id}','입장')">입장</button> <button class="btn r" onclick="setS('${x.id}','거부')">거부</button> <button class="btn s" onclick="undo('${x.id}')">도착 취소</button>`
   :x.status=='입장'?`<button class="btn" onclick="setS('${x.id}','퇴장')">퇴장</button> <button class="btn s" onclick="undo('${x.id}')">입장 취소</button>`:`<button class="btn s" onclick="undo('${x.id}')">되돌리기</button>`;
- $('gtbl').innerHTML='<tr><th>예정</th><th>방문자</th><th>차량</th><th>대상/목적</th><th>도착</th><th>입장</th><th>퇴장</th><th>상태</th><th>처리</th></tr>'+(r.map(x=>`<tr class="${x.status=='도착'?'arr':''}"><td>${x.time||'-'}</td><td><b>${esc(x.name)}</b> (${x.cnt}명)<br><small>${esc(x.org)} · ${x.kind}</small></td><td>${esc(x.car)||'-'}</td><td>${x.dept?'<small>['+esc(x.dept)+']</small> ':''}${esc(x.host)}<br><small>${esc(x.purpose)}${x.memo?' / '+esc(x.memo):''}</small></td><td>${hm(x.arrivedAt)}</td><td>${hm(x.inAt)}</td><td>${hm(x.outAt)}</td><td>${tag(x)}${x.gateMemo?'<br><small>'+esc(x.gateMemo)+'</small>':''}</td><td>${act(x)}</td></tr>`).join('')||'<tr><td colspan=9>오늘 기록이 없습니다.</td></tr>')}
+ $('gtbl').innerHTML='<tr><th>예정</th><th>방문자</th><th>차량</th><th>대상/목적</th><th>도착</th><th>입장</th><th>퇴장</th><th>상태</th><th>처리</th></tr>'+(r.map(x=>`<tr class="${x.status=='도착'?'arr':''}"><td>${x.time||'-'}</td><td><b>${esc(x.name)}</b> (${x.cnt}명)<br><small>${esc(x.org)} · ${x.kind}</small></td><td>${esc(x.car)||'-'}</td><td>${x.dept?'<small>['+esc(x.dept)+']</small> ':''}${esc(x.host)}<br><small>${esc(x.purpose)}${x.walkin&&x.memo?' / '+esc(x.memo):''}</small>${x.by?'<br><small>등록자 '+esc(x.by)+(x.byext?' (내선 '+esc(x.byext)+')':'')+'</small>':''}${!x.walkin&&x.memo?'<div class="gmemo">📢 <b>정문 전달</b> '+esc(x.memo)+'</div>':''}</td><td>${hm(x.arrivedAt)}</td><td>${hm(x.inAt)}</td><td>${hm(x.outAt)}</td><td>${tag(x)}${x.gateMemo?'<br><small>'+esc(x.gateMemo)+'</small>':''}</td><td>${act(x)}</td></tr>`).join('')||'<tr><td colspan=9>오늘 기록이 없습니다.</td></tr>')}
 window.searchRange=async()=>{const f=$('from').value,t=$('to').value;
  if(f&&t&&f>t)return alert('시작일이 종료일보다 늦습니다.');
  if(!f&&!t)return resetRange();
@@ -509,8 +514,8 @@ const range=()=>{const f=$('from').value,t=$('to').value;return (ARCH||DATA).fil
 function renderAll(){if(!user)return;renderGate();renderStaff();
  $('atbl').innerHTML='<thead><tr><th>일자</th><th>방문자</th><th>구분</th><th>차량</th><th>대상</th><th>목적</th><th>도착</th><th>입장</th><th>퇴장</th><th>상태</th></tr></thead><tbody>'+range().map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}<br><small>${esc(x.phone)}</small></td><td>${x.kind}</td><td>${esc(x.car)}</td><td>${x.dept?'<small>'+esc(x.dept)+'</small><br>':''}${esc(x.host)}</td><td>${esc(x.purpose)}</td><td>${hm(x.arrivedAt)}</td><td>${hm(x.inAt)}</td><td>${hm(x.outAt)}</td><td>${tag(x)}</td></tr>`).join('')+'</tbody>'}
 window.renderAll=renderAll;window.renderGate=renderGate;window.renderStaff=renderStaff;
-window.csv=()=>{const h=['일자','시간','담당부서','구분','성명','방문자 소속','연락처','차량','인원','방문대상','목적','도착','입장','퇴장','상태','현장여부','비고','거부사유','등록자','최종처리자'];
- const rows=range().map(x=>[x.date,x.time,x.dept,x.kind,x.name,x.org,x.phone,x.car,x.cnt,x.host,x.purpose,hm(x.arrivedAt),hm(x.inAt),hm(x.outAt),x.status,x.walkin?'현장':'사전',x.memo,x.gateMemo,x.by||x.createdBy,x.handledBy].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+window.csv=()=>{const h=['일자','시간','담당부서','구분','성명','방문자 소속','연락처','차량','인원','방문대상','목적','도착','입장','퇴장','상태','현장여부','비고','거부사유','등록자','내선번호','최종처리자'];
+ const rows=range().map(x=>[x.date,x.time,x.dept,x.kind,x.name,x.org,x.phone,x.car,x.cnt,x.host,x.purpose,hm(x.arrivedAt),hm(x.inAt),hm(x.outAt),x.status,x.walkin?'현장':'사전',x.memo,x.gateMemo,x.by||x.createdBy,x.byext,x.handledBy].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h.join(','),...rows].join('\n')],{type:'text/csv'}));a.download='출입대장_'+today()+'.csv';a.click()};
 function labelize(t){const rs=[...t.rows];if(!rs.length)return;const hd=[...rs[0].cells].map(c=>c.textContent);rs[0].classList.add('hd');
  rs.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(hd[i]!==undefined)c.dataset.label=hd[i]}))}
