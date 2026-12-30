@@ -167,7 +167,7 @@ nav button:hover{color:#fff;background:#ffffff14}nav button.on{color:#fff;font-w
 </section>
 
 <section id="p3" class="hide"><div id="ptitle"></div>
- <div class="card" id="pfilter"><h2>출입대장 조회</h2><div class="row flt"><div class="f1"><label for="from">시작일</label><input type="date" id="from"></div><div class="f1"><label for="to">종료일</label><input type="date" id="to"></div><button class="btn" onclick="searchRange()">기간 조회</button><button class="btn s" onclick="resetRange()">최근 7일</button><span class="sp"></span><button class="btn s" onclick="csv()">CSV 내보내기</button><button class="btn s" onclick="printDoc()">인쇄</button><button class="btn s" onclick="pdfSave()">PDF 저장</button></div><p id="rinfo"></p></div>
+ <div class="card" id="pfilter"><h2>출입대장 조회</h2><div class="row flt"><div class="f1"><label for="from">시작일</label><input type="date" id="from"></div><div class="f1"><label for="to">종료일</label><input type="date" id="to"></div><button class="btn" onclick="searchRange()">기간 조회</button><button class="btn s" onclick="resetRange()">최근 7일</button><button class="btn s" onclick="recentRange('m')">1개월</button><button class="btn s" onclick="recentRange('q')">3개월</button><span class="sp"></span><button class="btn s" onclick="csv()">CSV 내보내기</button><button class="btn s" onclick="printDoc()">인쇄</button><button class="btn s" onclick="pdfSave()">PDF 저장</button></div><p id="rinfo"></p></div>
  <div class="card scroll"><table id="atbl"></table></div></section>
 </main></div>
 
@@ -330,6 +330,7 @@ window.searchRange=async()=>{const no=++searchNo,f=$('from').value,t=$('to').val
   ARCH=rows;
   $('rinfo').textContent=`${rows.length.toLocaleString()}건 전체 조회됨 (읽기 약 ${rows.length.toLocaleString()}회 사용).`;
   renderAll()}catch(e){if(no!==searchNo)return;$('rinfo').textContent='조회하지 못했습니다. 화면에는 이전 조회 결과가 표시되어 있습니다.';fail(e)}};
+window.recentRange=k=>{$('from').value=ago(k);$('to').value=today();searchRange()};
 window.resetRange=()=>{searchNo++;ARCH=null;$('from').value='';$('to').value='';$('rinfo').textContent=`기본 보기: 최근 ${RECENT_DAYS}일 기록`;renderAll()};
 const range=()=>{const f=$('from').value,t=$('to').value;return (ARCH||DATA).filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))};
 /* 보이는 화면만 다시 그림. 전체 기록은 내용이 바뀐 경우에만 */
